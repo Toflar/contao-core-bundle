@@ -16,13 +16,14 @@ use Contao\CoreBundle\Doctrine\Schema\DcaSchemaProvider;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Psr\Container\ContainerInterface;
+use Symfony\Bridge\Doctrine\SchemaListener\AbstractSchemaListener;
 use Symfony\Component\Messenger\Bridge\Doctrine\Transport\DoctrineTransport;
 
 /**
  * @internal
  */
 #[AsDoctrineListener('postGenerateSchema')]
-class DoctrineSchemaListener
+class DoctrineSchemaListener extends AbstractSchemaListener
 {
     public function __construct(
         private readonly DcaSchemaProvider $provider,
@@ -48,7 +49,11 @@ class DoctrineSchemaListener
                 continue;
             }
 
-            $transport->configureSchema($event->getSchema(), $event->getEntityManager()->getConnection());
+            $transport->configureSchema(
+                $event->getSchema(),
+                $event->getEntityManager()->getConnection(),
+                $this->getIsSameDatabaseChecker($event->getEntityManager()->getConnection())
+            );
         }
     }
 }
